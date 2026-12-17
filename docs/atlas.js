@@ -1,46 +1,7 @@
 import { makeMap } from "./map.js";
 
-const root =
-  "https://github.com/Gthejesraj/data-engineering-pipeline-project/blob/main/";
-const stages = [
-  [
-    "A historical CSV supplied about 862,000 rows. The Socrata API supplied weekly additions from the same City dataset.",
-    "View dataset",
-    "https://data.sfgov.org/d/wg3w-h783",
-  ],
-  [
-    "The weekly Airflow DAG reads the latest incident timestamp in Snowflake, queries Socrata and cleans incoming rows in Python.",
-    "View Airflow DAG",
-    root + "dags/API_ETL.py",
-  ],
-  [
-    "The historical loader stages the cleaned CSV in Snowflake and uses COPY INTO to bulk-load the incidents table.",
-    "View bulk loader",
-    root + "dags/Historical_upload_ETL.py",
-  ],
-  [
-    "SQL models group records by neighborhood, category and time. dbt checks required fields and accepted values before analysts use the outputs.",
-    "View model tests",
-    root + "dbt_group_project/models/input/schema.yml",
-  ],
-  [
-    "The original Power BI dashboard brings the warehouse outputs together in a map, time trends and district totals.",
-    "View dashboard",
-    root + "Images/Dashboard.png",
-  ],
-];
+import "./pipeline.js";
 const $ = (selector) => document.querySelector(selector);
-$("#stages").addEventListener("click", (e) => {
-  const button = e.target.closest("button");
-  if (!button) return;
-  $("#stages")
-    .querySelectorAll("button")
-    .forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-  const [copy, label, url] = stages[Number(button.dataset.stage)];
-  $("#stage-text").textContent = copy;
-  $("#stage-link").textContent = label;
-  $("#stage-link").href = url;
-});
 
 const number = new Intl.NumberFormat("en-US");
 const months = [

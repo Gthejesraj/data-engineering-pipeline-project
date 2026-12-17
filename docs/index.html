@@ -62,10 +62,12 @@
             Snowflake model. Then explore seven years of reports across San
             Francisco.
           </p>
-          <a href="#explorer" class="primary"
-            ><svg class="icon"><use href="assets/icons.svg#map" /></svg>Explore
-            the map</a
-          >
+          <div class="intro-actions">
+            <a href="#pipeline" class="primary" id="intro-trace"
+              ><svg class="icon"><use href="assets/icons.svg#flow" /></svg>Trace
+              the pipeline</a
+            ><a class="map-shortcut" href="#explorer">Explore the map</a>
+          </div>
         </section>
         <figure class="cover" aria-labelledby="cover-caption">
           <div class="cover-head">
@@ -86,36 +88,79 @@
             <h2 id="pipe-title">The data pipeline</h2>
             <span class="micro">Original project · 2018–2024</span>
           </div>
-          <div id="stages" class="stages" aria-label="Pipeline stages">
-            <button data-stage="0" aria-pressed="true">
-              <svg><use href="assets/icons.svg#source" /></svg
-              ><span>SF Open Data<small>CSV + Socrata API</small></span>
-            </button>
-            <button data-stage="1" aria-pressed="false">
-              <svg><use href="assets/icons.svg#flow" /></svg
-              ><span>Airflow<small>Orchestration</small></span>
-            </button>
-            <button data-stage="2" aria-pressed="false">
-              <svg><use href="assets/icons.svg#store" /></svg
-              ><span>Snowflake<small>Warehouse</small></span>
-            </button>
-            <button data-stage="3" aria-pressed="false">
-              <svg><use href="assets/icons.svg#model" /></svg
-              ><span>dbt<small>Models + tests</small></span>
-            </button>
-            <button data-stage="4" aria-pressed="false">
-              <svg><use href="assets/icons.svg#chart" /></svg
-              ><span>Power BI<small>Reporting</small></span>
-            </button>
-          </div>
-          <div class="stage-detail">
-            <p id="stage-text" aria-live="polite">
-              A historical CSV supplied about 862,000 rows. The Socrata API
-              supplied weekly additions from the same City dataset.
-            </p>
-            <a id="stage-link" href="https://data.sfgov.org/d/wg3w-h783"
-              >View dataset</a
+          <div class="trace-console">
+            <div class="trace-controls">
+              <div class="routes" role="group" aria-label="Ingestion route">
+                <button data-route="bulk" aria-pressed="true">
+                  Historical load</button
+                ><button data-route="weekly" aria-pressed="false">
+                  Weekly update
+                </button>
+              </div>
+              <div class="transport">
+                <button id="play-trace">
+                  <span aria-hidden="true">▶</span>
+                  <span id="play-label">Run trace</span></button
+                ><button id="step-trace" title="Advance one stage">Step</button>
+              </div>
+            </div>
+            <div
+              id="stages"
+              class="trace-graph"
+              aria-label="Interactive pipeline architecture"
             >
+              <svg id="wires" aria-hidden="true"></svg>
+              <button id="csv" class="node" data-stage="0">
+                <svg><use href="assets/icons.svg#source" /></svg
+                ><span>Historical CSV<small>SF Open Data</small></span>
+              </button>
+              <button id="api" class="node" data-stage="0">
+                <svg><use href="assets/icons.svg#source" /></svg
+                ><span>Socrata API<small>Weekly feed</small></span>
+              </button>
+              <button id="bulk" class="node" data-stage="1">
+                <svg><use href="assets/icons.svg#flow" /></svg
+                ><span>Bulk loader<small>Airflow DAG</small></span>
+              </button>
+              <button id="weekly" class="node" data-stage="1">
+                <svg><use href="assets/icons.svg#flow" /></svg
+                ><span>Incremental load<small>Airflow DAG</small></span>
+              </button>
+              <button id="warehouse" class="node" data-stage="2">
+                <svg><use href="assets/icons.svg#store" /></svg
+                ><span>Snowflake<small>Incidents table</small></span>
+              </button>
+              <button id="models" class="node" data-stage="3">
+                <svg><use href="assets/icons.svg#model" /></svg
+                ><span>dbt<small>Models + tests</small></span>
+              </button>
+              <button id="bi" class="node" data-stage="4">
+                <svg><use href="assets/icons.svg#chart" /></svg
+                ><span>Power BI<small>Dashboard</small></span>
+              </button>
+            </div>
+            <div class="trace-detail">
+              <div class="trace-meta">
+                <span id="trace-status" role="status">Ready to trace</span
+                ><span id="trace-counter">Stage 1 of 5</span>
+              </div>
+              <div class="trace-info" aria-live="polite">
+                <div>
+                  <h3 id="trace-title">Historical CSV</h3>
+                  <p id="stage-text">
+                    The team began with about 862,000 historical rows from San
+                    Francisco’s open-data portal.
+                  </p>
+                </div>
+                <div class="trace-operation">
+                  <code id="trace-code">filtered_data.csv</code
+                  ><a id="stage-link" href="https://data.sfgov.org/d/wg3w-h783"
+                    >View dataset</a
+                  >
+                  <a id="trace-map" href="#explorer" hidden>Explore the map</a>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>

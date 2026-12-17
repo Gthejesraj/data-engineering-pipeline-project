@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f0" />
+    <title>SF Incident Atlas · Thejes Raj Gangadhar</title>
+    <meta
+      name="description"
+      content="Follow a San Francisco data engineering project from historical CSV and weekly API loads into Snowflake and dbt. Explore seven years of reported incidents in 2D and 3D."
+    />
+    <meta property="og:title" content="San Francisco Incident Atlas" />
+    <meta
+      property="og:description"
+      content="An open-data pipeline and an interactive neighborhood atlas, 2018–2024."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://gthejesraj.github.io/data-engineering-pipeline-project/assets/preview.png"
+    />
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/manrope-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="atlas.css" />
+  </head>
+  <body>
+    <a class="skip" href="#pipeline">Skip to pipeline</a>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <a class="brand" href="#top"
+          ><img src="assets/mark.svg" width="33" height="33" alt="" /><span
+            >SF Incident Atlas</span
+          ></a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#pipeline">Pipeline</a><a href="#explorer">Explorer</a
+          ><a
+            class="repo"
+            href="https://github.com/Gthejesraj/data-engineering-pipeline-project"
+            ><svg class="icon"><use href="assets/icons.svg#code" /></svg>
+            GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main id="top">
+      <div class="wrap intro-grid">
+        <section class="intro" aria-labelledby="title">
+          <div class="eyebrow">
+            <span class="mini-grid" aria-hidden="true"></span>Data engineering
+            case study
+          </div>
+          <h1 id="title">San Francisco<br /><span>Incident Atlas.</span></h1>
+          <p>
+            Follow a public incident report from City open data to a tested
+            Snowflake model. Then explore seven years of reports across San
+            Francisco.
+          </p>
+          <a href="#explorer" class="primary"
+            ><svg class="icon"><use href="assets/icons.svg#map" /></svg>Explore
+            the map</a
+          >
+        </section>
+        <figure class="cover" aria-labelledby="cover-caption">
+          <div class="cover-head">
+            <span>SF / CA</span><span>37.7749° N &nbsp; 122.4194° W</span>
+          </div>
+          <img
+            class="relief"
+            src="assets/relief.svg"
+            alt="A tilted view of San Francisco. Copper columns rise where more incident rows were recorded in 2024."
+          />
+          <figcaption id="cover-caption">
+            <span><i></i>2024 incident density</span
+            ><span>Spatial grid / 3D</span>
+          </figcaption>
+        </figure>
+        <section id="pipeline" class="pipeline" aria-labelledby="pipe-title">
+          <div class="sectionline">
+            <h2 id="pipe-title">The data pipeline</h2>
+            <span class="micro">Original project · 2018–2024</span>
+          </div>
+          <div id="stages" class="stages" aria-label="Pipeline stages">
+            <button data-stage="0" aria-pressed="true">
+              <svg><use href="assets/icons.svg#source" /></svg
+              ><span>SF Open Data<small>CSV + Socrata API</small></span>
+            </button>
+            <button data-stage="1" aria-pressed="false">
+              <svg><use href="assets/icons.svg#flow" /></svg
+              ><span>Airflow<small>Orchestration</small></span>
+            </button>
+            <button data-stage="2" aria-pressed="false">
+              <svg><use href="assets/icons.svg#store" /></svg
+              ><span>Snowflake<small>Warehouse</small></span>
+            </button>
+            <button data-stage="3" aria-pressed="false">
+              <svg><use href="assets/icons.svg#model" /></svg
+              ><span>dbt<small>Models + tests</small></span>
+            </button>
+            <button data-stage="4" aria-pressed="false">
+              <svg><use href="assets/icons.svg#chart" /></svg
+              ><span>Power BI<small>Reporting</small></span>
+            </button>
+          </div>
+          <div class="stage-detail">
+            <p id="stage-text" aria-live="polite">
+              A historical CSV supplied about 862,000 rows. The Socrata API
+              supplied weekly additions from the same City dataset.
+            </p>
+            <a id="stage-link" href="https://data.sfgov.org/d/wg3w-h783"
+              >View dataset</a
+            >
+          </div>
+        </section>
+      </div>
+
+      <section id="explorer" class="explorer" aria-labelledby="map-title">
+        <div class="wrap">
+          <div class="explorer-head">
+            <div>
+              <div class="eyebrow">
+                <span class="mini-grid" aria-hidden="true"></span>Interactive
+                map
+              </div>
+              <h2 id="map-title">Neighborhood explorer<span>.</span></h2>
+            </div>
+            <p>
+              Filter the reports, then select a neighborhood to see its count
+              and monthly pattern.
+            </p>
+          </div>
+          <div class="workspace">
+            <div class="toolbar">
+              <label
+                >Year<select id="year">
+                  <option>Loading…</option>
+                </select></label
+              >
+              <label
+                >Incident category<select id="category">
+                  <option>Loading…</option>
+                </select></label
+              >
+              <div class="view-label">
+                <span>Map view</span>
+                <div class="toggle" role="group" aria-label="Map view">
+                  <button id="flat" aria-pressed="true">
+                    <svg class="icon">
+                      <use href="assets/icons.svg#layers" /></svg
+                    >2D</button
+                  ><button id="raised" aria-pressed="false">
+                    <svg class="icon"><use href="assets/icons.svg#cube" /></svg
+                    >3D
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="map-layout">
+              <div id="map-frame" class="map-frame">
+                <canvas
+                  id="map"
+                  role="img"
+                  aria-label="San Francisco analysis neighborhoods shaded by incident-report row count. Use the area selector for keyboard access."
+                ></canvas>
+                <div class="map-tag">
+                  <span id="view-title">Neighborhood counts</span
+                  ><small id="view-period">2018–2024</small>
+                </div>
+                <div class="compass" aria-hidden="true">
+                  <span>N</span
+                  ><svg viewBox="0 0 20 27">
+                    <path fill="#e9eee4" d="M10 1 17 23 10 18Z" />
+                    <path fill="#8aa1a0" d="M10 1 3 23 10 18Z" />
+                  </svg>
+                </div>
+                <div id="map-tip" class="map-tip" hidden></div>
+                <div class="tools" role="group" aria-label="Map navigation">
+                  <button id="zoom-in" aria-label="Zoom in" title="Zoom in">
+                    +</button
+                  ><button id="zoom-out" aria-label="Zoom out" title="Zoom out">
+                    −
+                  </button>
+                  <button
+                    id="recenter"
+                    aria-label="Reset map camera"
+                    title="Reset map camera"
+                  >
+                    <svg class="icon">
+                      <use href="assets/icons.svg#center" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="legend">
+                  <span>Report rows</span>
+                  <div class="ramp"></div>
+                  <div><span>0</span><span id="legend-max">—</span></div>
+                </div>
+                <p id="loading" class="loading" role="status">
+                  Loading the city map…
+                </p>
+              </div>
+              <aside class="inspector" aria-label="Selection details">
+                <label class="area-label" for="area">Selected area</label
+                ><select id="area">
+                  <option>All neighborhoods</option>
+                </select>
+                <div class="metric" aria-live="polite">
+                  <strong id="count">—</strong
+                  ><span>reported incident rows</span>
+                </div>
+                <div class="trend">
+                  <h3 id="trend-title">Reports by month</h3>
+                  <div
+                    class="bars"
+                    id="trend"
+                    role="img"
+                    aria-label="Monthly totals"
+                  ></div>
+                  <div class="chart-axis">
+                    <span>Jan</span><span>Jun</span><span>Dec</span>
+                  </div>
+                </div>
+                <div class="rank">
+                  <h3>Highest counts <span> / current filters</span></h3>
+                  <div id="ranking"></div>
+                </div>
+              </aside>
+            </div>
+          </div>
+          <details id="method">
+            <summary>
+              How was this number calculated?<svg class="icon">
+                <use href="assets/icons.svg#plus" />
+              </svg>
+            </summary>
+            <div class="method-body">
+              <div>
+                <h3>One source row, one count</h3>
+                <p>
+                  The source can record multiple offense codes for one incident
+                  ID. This atlas counts report rows with a named analysis
+                  neighborhood. The measure includes every report category,
+                  including non-criminal reports, unless you choose a category.
+                </p>
+                <p id="snapshot-note"></p>
+                <p>
+                  The team’s original cleaned warehouse extract and Power BI
+                  dashboard describe the project as it ran in 2024. This
+                  explorer uses a separate, reproducible historical extract from
+                  DataSF. In the explorer, height scales linearly to the count
+                  within the active filters. The opening illustration uses a
+                  finer 2024 grid of geocoded rows and a square-root height
+                  scale to keep smaller clusters visible.
+                </p>
+                <div class="source-links">
+                  <a href="https://data.sfgov.org/d/wg3w-h783"
+                    >Incident reports</a
+                  ><a href="https://data.sfgov.org/d/j2bu-swwd">Boundaries</a
+                  ><a
+                    href="https://github.com/Gthejesraj/data-engineering-pipeline-project/blob/main/tools/build_atlas_data.py"
+                    >Extraction code</a
+                  >
+                </div>
+              </div>
+              <div>
+                <h3>Equivalent source query</h3>
+                <pre id="sql"></pre>
+              </div>
+            </div>
+          </details>
+          <noscript
+            >This interactive atlas requires JavaScript. The original pipeline
+            and dashboard are available in the GitHub repository.</noscript
+          >
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap footer-inner">
+        <div>
+          <strong>San José State University · DATA 226</strong
+          ><span
+            >Thejes Raj Gangadhar, Pranav Reddy Gaddam, Anvay Bhanap and
+            Yashwanth Reddy Katipally</span
+          >
+        </div>
+        <a
+          href="https://github.com/Gthejesraj/data-engineering-pipeline-project"
+          >Project on GitHub</a
+        >
+      </div>
+    </footer>
+    <script type="module" src="atlas.js"></script>
+  </body>
+</html>

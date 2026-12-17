@@ -1365,3 +1365,39 @@ footer {
     font-size: 0.68rem;
   }
 }
+
+#orbit-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 122px;
+  padding: 7px;
+  border-radius: 4px;
+  background: #152d34ef;
+  color: #f5eddd;
+  border: 1px solid #60807e;
+}
+#orbit-controls[hidden] {
+  display: none;
+}
+.heading-control {
+  grid-column: 1/-1;
+  font: 12px var(--mono);
+}
+.heading-control output {
+  float: right;
+}
+.heading-control input {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  accent-color: #ffad76;
+}
+.map-frame canvas.orbital {
+  touch-action: none;
+}
+.cover .relief {
+  object-fit: contain;
+}
+.cover {
+  background: #101e2a;
+}

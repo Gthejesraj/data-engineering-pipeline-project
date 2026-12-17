@@ -287,6 +287,10 @@ export function makeMap(canvas, geography, onPick) {
       "rotate(" +
       Math.atan2(Math.sin(angle), Math.cos(angle) * squash) +
       "rad)";
+    const degrees = ((Math.round((bearing * 180) / Math.PI) % 360) + 360) % 360;
+    const slider = document.querySelector("#heading");
+    if (!(degrees === 0 && slider.value === "360")) slider.value = degrees;
+    document.querySelector("#degrees").textContent = slider.value + "°";
     const distance = scale > 75 ? 0.5 : 1;
     document.querySelector("#scale-line").style.width = distance * scale + "px";
     document.querySelector("#scale-label").textContent =
@@ -353,7 +357,7 @@ export function makeMap(canvas, geography, onPick) {
       if (Math.hypot(dx, dy) > 4) drag.moved = true;
       if (drag.moved) {
         if (raised) {
-          bearing = drag.angle + dx * 0.009;
+          bearing = drag.angle + (dx * 2 * Math.PI) / width;
           tilt = Math.max(0.38, Math.min(0.88, drag.pitch + dy * 0.0025));
         } else {
           panX = drag.px + dx;
@@ -420,6 +424,11 @@ export function makeMap(canvas, geography, onPick) {
   document.querySelector("#street-layer").onclick = (event) => {
     showStreets = !showStreets;
     event.currentTarget.setAttribute("aria-pressed", String(showStreets));
+    schedule();
+  };
+  document.querySelector("#heading").oninput = (event) => {
+    bearing = (Number(event.target.value) * Math.PI) / 180;
+    hideTip();
     schedule();
   };
   new ResizeObserver(size).observe(frame);

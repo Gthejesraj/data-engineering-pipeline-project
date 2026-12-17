@@ -76,11 +76,11 @@
           <img
             class="relief"
             src="assets/relief.svg"
-            alt="A tilted view of San Francisco. Copper columns rise where more incident rows were recorded in 2024."
+            alt="A tilted view of San Francisco. Copper ridgelines rise over clusters of geocoded 2024 reports."
           />
           <figcaption id="cover-caption">
             <span><i></i>2024 incident density</span
-            ><span>Spatial grid / 3D</span>
+            ><span>Density ridgelines</span>
           </figcaption>
         </figure>
         <section id="pipeline" class="pipeline" aria-labelledby="pipe-title">
@@ -229,6 +229,16 @@
                     Street grid
                   </button>
                   <div id="orbit-controls" hidden>
+                    <label class="heading-control"
+                      >Rotation <output id="degrees">0°</output
+                      ><input
+                        id="heading"
+                        type="range"
+                        min="0"
+                        max="360"
+                        step="1"
+                        aria-label="Rotation from 0 to 360 degrees"
+                    /></label>
                     <button id="turn-left" aria-label="Rotate map left">
                       ↶</button
                     ><button id="turn-right" aria-label="Rotate map right">
@@ -335,8 +345,8 @@
                   explorer uses a separate, reproducible historical extract from
                   DataSF. In the explorer, height scales linearly to the count
                   within the active filters. The opening illustration uses a
-                  finer 2024 grid of geocoded rows and a square-root height
-                  scale to keep smaller clusters visible.
+                  finer 2024 grid of geocoded rows and a smoothed grid with a
+                  square-root height scale to keep smaller clusters visible.
                 </p>
                 <div class="source-links">
                   <a href="https://data.sfgov.org/d/wg3w-h783"

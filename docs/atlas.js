@@ -57,7 +57,44 @@ async function start() {
     area.value = id;
     renderSelection();
   });
-  let totals, series, leaders;
+  const compare = $("#comparison-area");
+  let comparing = false,
+    totals,
+    series,
+    leaders;
+  loadJSON("streets.json")
+    .then((roads) => map.setStreets(roads))
+    .catch(() => {
+      const button = $("#street-layer");
+      button.disabled = true;
+      button.textContent = "Street grid unavailable";
+    });
+  function chooseComparison() {
+    const primary = Number(area.value),
+      old = compare.value === "" ? -1 : Number(compare.value);
+    compare.replaceChildren(
+      ...geo.names.flatMap((name, i) =>
+        i === primary ? [] : [new Option(name, i)],
+      ),
+    );
+    compare.value = String(
+      old >= 0 && old !== primary
+        ? old
+        : (leaders.find(([i]) => i !== primary)?.[0] ??
+            (primary === 0 ? 1 : 0)),
+    );
+  }
+  $("#compare-toggle").onclick = () => {
+    comparing = !comparing;
+    if (comparing && area.value === "-1")
+      area.value = String(leaders[0]?.[0] ?? 0);
+    if (comparing) {
+      compare.value = "";
+      chooseComparison();
+    }
+    renderSelection();
+  };
+  compare.onchange = renderSelection;
   function renderFilters() {
     const activeYear = Number(year.value),
       cat = Number(category.value);
@@ -91,19 +128,75 @@ async function start() {
       id === -1
         ? months.map((_, i) => series.reduce((n, s) => n + s[i], 0))
         : series[id];
-    const largest = Math.max(1, ...monthly);
+    if (id === -1) comparing = false;
+    if (
+      comparing &&
+      (compare.options.length !== geo.names.length - 1 ||
+        Number(compare.value) === id ||
+        [...compare.options].some((o) => Number(o.value) === id))
+    )
+      chooseComparison();
+    const other = comparing ? Number(compare.value) : -1;
+    const second = comparing ? series[other] : [];
+    const largest = Math.max(1, ...monthly, ...second);
+    $("#compare-toggle").setAttribute("aria-expanded", String(comparing));
+    $("#compare-toggle").textContent = comparing
+      ? "Close comparison"
+      : "Compare neighborhoods";
+    $("#compare-panel").hidden = !comparing;
+    $("#chart-key").hidden = !comparing;
+    if (comparing) {
+      $("#compare-count").textContent = number.format(totals[other]);
+      const diff = total - totals[other];
+      $("#compare-gap").textContent =
+        diff === 0
+          ? "Equal counts for these filters."
+          : geo.names[id] +
+            " has " +
+            number.format(Math.abs(diff)) +
+            (diff > 0 ? " more" : " fewer") +
+            " rows than " +
+            geo.names[other] +
+            ".";
+      $("#chart-key").replaceChildren(
+        ...[geo.names[id], geo.names[other]].map((n) => {
+          const el = document.createElement("span");
+          el.textContent = n;
+          return el;
+        }),
+      );
+    }
     $("#count").textContent = number.format(total);
     const bars = $("#trend");
     bars.replaceChildren();
     bars.setAttribute(
       "aria-label",
-      months.map((m, i) => m + " " + number.format(monthly[i])).join(", "),
+      months
+        .map(
+          (m, i) =>
+            m +
+            " " +
+            number.format(monthly[i]) +
+            (comparing ? " versus " + number.format(second[i]) : ""),
+        )
+        .join(", "),
     );
     monthly.forEach((n, i) => {
-      const bar = document.createElement("i");
-      bar.style.height = (n / largest) * 100 + "%";
-      bar.title = months[i] + " · " + number.format(n) + " rows";
-      bars.append(bar);
+      const group = document.createElement("span");
+      group.className = "bar-pair";
+      (comparing ? [n, second[i]] : [n]).forEach((v, k) => {
+        const bar = document.createElement("i");
+        bar.style.height = (v / largest) * 100 + "%";
+        bar.title =
+          months[i] +
+          " · " +
+          (k ? geo.names[other] : (geo.names[id] ?? "All neighborhoods")) +
+          " · " +
+          number.format(v) +
+          " rows";
+        group.append(bar);
+      });
+      bars.append(group);
     });
     const list = $("#ranking");
     list.replaceChildren();
@@ -146,13 +239,13 @@ async function start() {
     $("#sql").textContent =
       "-- DataSF · wg3w-h783 (SoQL)\nSELECT count(*) AS report_rows\nWHERE " +
       clauses.join("\n  AND ");
-    map.update(totals, id);
+    map.update(totals, id, other);
   }
   function setView(raised) {
     $("#flat").setAttribute("aria-pressed", String(!raised));
     $("#raised").setAttribute("aria-pressed", String(raised));
     $("#view-title").textContent = raised
-      ? "Height = report rows"
+      ? "3D relief · drag to orbit"
       : "Neighborhood counts";
     map.setRaised(raised);
   }

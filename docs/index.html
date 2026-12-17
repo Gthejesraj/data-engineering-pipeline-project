@@ -224,6 +224,22 @@
                     <path fill="#8aa1a0" d="M10 1 3 23 10 18Z" />
                   </svg>
                 </div>
+                <div class="map-layers">
+                  <button id="street-layer" aria-pressed="true">
+                    Street grid
+                  </button>
+                  <div id="orbit-controls" hidden>
+                    <button id="turn-left" aria-label="Rotate map left">
+                      ↶</button
+                    ><button id="turn-right" aria-label="Rotate map right">
+                      ↷
+                    </button>
+                  </div>
+                </div>
+                <div class="map-scale" aria-hidden="true">
+                  <span id="scale-line"></span
+                  ><span id="scale-label">1 km</span>
+                </div>
                 <div id="map-tip" class="map-tip" hidden></div>
                 <div class="tools" role="group" aria-label="Map navigation">
                   <button id="zoom-in" aria-label="Zoom in" title="Zoom in">
@@ -259,6 +275,24 @@
                   <strong id="count">—</strong
                   ><span>reported incident rows</span>
                 </div>
+                <div class="comparison">
+                  <button
+                    id="compare-toggle"
+                    aria-expanded="false"
+                    aria-controls="compare-panel"
+                  >
+                    Compare neighborhoods
+                  </button>
+                  <div id="compare-panel" hidden>
+                    <label for="comparison-area">Compare with</label
+                    ><select id="comparison-area"></select>
+                    <div class="compare-number">
+                      <strong id="compare-count"></strong
+                      ><span> report rows</span>
+                    </div>
+                    <p id="compare-gap"></p>
+                  </div>
+                </div>
                 <div class="trend">
                   <h3 id="trend-title">Reports by month</h3>
                   <div
@@ -270,6 +304,7 @@
                   <div class="chart-axis">
                     <span>Jan</span><span>Jun</span><span>Dec</span>
                   </div>
+                  <div id="chart-key" hidden></div>
                 </div>
                 <div class="rank">
                   <h3>Highest counts <span> / current filters</span></h3>
@@ -307,6 +342,8 @@
                   <a href="https://data.sfgov.org/d/wg3w-h783"
                     >Incident reports</a
                   ><a href="https://data.sfgov.org/d/j2bu-swwd">Boundaries</a
+                  ><a href="https://data.sfgov.org/d/3psu-pn9h"
+                    >Street centerlines</a
                   ><a
                     href="https://github.com/Gthejesraj/data-engineering-pipeline-project/blob/main/tools/build_atlas_data.py"
                     >Extraction code</a

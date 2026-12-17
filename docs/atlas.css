@@ -1401,3 +1401,22 @@ footer {
 .cover {
   background: #101e2a;
 }
+
+.intro-stack {
+  margin: 16px 0 0;
+  max-width: 31rem;
+  padding-left: 12px;
+  border-left: 2px solid var(--rust);
+}
+.intro-stack dt {
+  font: 600 .7rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--rust);
+}
+.intro-stack dd {
+  margin: 4px 0 0;
+  font-size: .88rem;
+  line-height: 1.55;
+  font-weight: 600;
+}
